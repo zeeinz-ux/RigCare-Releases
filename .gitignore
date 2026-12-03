@@ -8,5 +8,6 @@ Thumbs.db
 desktop.ini
 *.swp
 
-# Hallmark run artifacts
+# Hallmark run artifacts & local design references
 .hallmark/
+referensi/

@@ -40,7 +40,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -156,7 +156,7 @@
           Ring0 thermals, lyrics, worship, hydration, and a file shelf in Windows.
         </p>
 
-        <div id="install" class="hero-actions">
+        <div class="hero-actions">
           <div class="hero-cta-row">
             <a
               id="download-exe-btn"
@@ -432,18 +432,56 @@
       </div>
     </section>
 
-    <section id="faq" class="faq-section" aria-labelledby="faq-title">
+    <section id="install" class="install-section" aria-labelledby="install-title">
       <div class="container">
         <div class="section-head">
-          <h2 id="faq-title" class="section-title">System Requirements &amp; Trust Notes</h2>
+          <h2 id="install-title" class="section-title">Install in Seconds</h2>
           <p class="section-lead">
-            Engineered for 64-bit Windows machines with transparent privilege separation and zero background bloat.
+            Run the one-line PowerShell installer or download the signed Windows executable directly from GitHub Releases.
           </p>
         </div>
 
-        <div class="faq-grid">
-          <div class="faq-card">
-            <h3 class="faq-q">System Requirements</h3>
+        <div class="install-grid">
+          <article class="bento-card install-card-primary">
+            <div class="card-top">
+              <span class="card-badge mono-text">Recommended</span>
+              <span class="card-badge mono-text">PS 5.1+</span>
+            </div>
+            <h3 class="card-title">PowerShell One-Line Installer</h3>
+            <p class="card-desc">
+              Automatically fetches the latest Windows x64 release from GitHub, verifies the installer asset, and launches setup.
+            </p>
+            <div class="ps-pill install-ps-pill" aria-label="PowerShell One-Line Installer">
+              <span class="ps-prompt mono-text" aria-hidden="true">&gt;</span>
+              <code class="ps-code" translate="no">irm https://zeeinz-ux.github.io/RigCare-Releases/install.ps1 | iex</code>
+              <button
+                type="button"
+                class="copy-btn copy-ps-trigger"
+                aria-label="Copy PowerShell install command"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                </svg>
+                <span class="copy-btn-label">Copy</span>
+              </button>
+            </div>
+            <div class="install-actions-row">
+              <a
+                id="download-exe-btn-secondary"
+                href="https://github.com/zeeinz-ux/RigCare-Releases/releases"
+                class="btn-secondary-pill"
+              >
+                <span>Download .exe Directly</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="bento-card install-card-reqs">
+            <div class="card-top">
+              <span class="card-badge mono-text">x64</span>
+            </div>
+            <h3 class="card-title">System Requirements</h3>
             <ul class="req-list">
               <li>
                 <span class="req-key">Operating System</span>
@@ -458,8 +496,21 @@
                 <span class="req-val">Only for installer, updates, lyrics &amp; translate</span>
               </li>
             </ul>
-          </div>
+          </article>
+        </div>
+      </div>
+    </section>
 
+    <section id="faq" class="faq-section" aria-labelledby="faq-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="faq-title" class="section-title">Frequently Asked Questions</h2>
+          <p class="section-lead">
+            Engineered for 64-bit Windows machines with transparent privilege separation and zero background bloat.
+          </p>
+        </div>
+
+        <div class="faq-grid">
           <div class="faq-card">
             <h3 class="faq-q">Why does Windows SmartScreen appear on indie installers?</h3>
             <p class="faq-a">
@@ -471,6 +522,13 @@
             <h3 class="faq-q">How do updates and sensor permissions work?</h3>
             <p class="faq-a">
               The main RigCare interface runs without administrator privileges. Only the isolated sensor worker requests elevation to read Ring0 MSR and fan telemetry. Built-in update checks query this repository so you always stay current.
+            </p>
+          </div>
+
+          <div class="faq-card">
+            <h3 class="faq-q">Does RigCare affect game performance or steal window focus?</h3>
+            <p class="faq-a">
+              No. RigCare uses <code class="inline-code" translate="no">WS_EX_NOACTIVATE</code> so summoning the island never steals focus, and it automatically pauses and hides when fullscreen games are active.
             </p>
           </div>
         </div>

@@ -8,10 +8,12 @@
   var CACHE_TTL_MS = 10 * 60 * 1000;
 
   var downloadBtn = document.getElementById('download-exe-btn');
+  var downloadBtnSecondary = document.getElementById('download-exe-btn-secondary');
   var assetFilenameEl = document.getElementById('asset-filename');
   var assetSizeEl = document.getElementById('asset-size');
   var copyBtn = document.getElementById('copy-ps-btn');
   var copyBtnText = document.getElementById('copy-btn-text');
+  var extraCopyBtns = document.querySelectorAll('.copy-ps-trigger');
   var psCommandEl = document.getElementById('ps-command');
   var notchCapsule = document.getElementById('notch-capsule');
   var notchContent = document.getElementById('notch-content');
@@ -100,45 +102,26 @@
       headerBar.classList.toggle('is-scrolled', window.scrollY > 60);
     }
 
-    if (!hasSectionObserver) {
-      var triggerY = Math.max(140, window.innerHeight * 0.35);
-      var current = SECTION_IDS[0];
-      for (var i = 0; i < SECTION_IDS.length; i += 1) {
-        var el = document.getElementById(SECTION_IDS[i]);
-        if (el && el.getBoundingClientRect().top <= triggerY) {
-          current = SECTION_IDS[i];
-        }
+    var triggerY = window.scrollY + Math.max(120, window.innerHeight * 0.32);
+    var current = SECTION_IDS[0];
+    for (var i = 0; i < SECTION_IDS.length; i += 1) {
+      var el = document.getElementById(SECTION_IDS[i]);
+      if (el && el.offsetTop <= triggerY) {
+        current = SECTION_IDS[i];
       }
-      setActiveNavSection(current);
     }
 
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
-      setActiveNavSection('faq');
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+      current = SECTION_IDS[SECTION_IDS.length - 1];
     }
+
+    setActiveNavSection(current);
   }
 
   function scheduleHeaderUpdate() {
     if (scrollRafId === 0) {
       scrollRafId = window.requestAnimationFrame(updateHeaderOnScroll);
     }
-  }
-
-  if ('IntersectionObserver' in window) {
-    hasSectionObserver = true;
-    var sectionObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          setActiveNavSection(entry.target.id);
-        }
-      });
-    }, { rootMargin: '-42% 0px -52% 0px', threshold: 0 });
-
-    SECTION_IDS.forEach(function (id) {
-      var section = document.getElementById(id);
-      if (section) {
-        sectionObserver.observe(section);
-      }
-    });
   }
 
   window.addEventListener('scroll', scheduleHeaderUpdate, { passive: true });
@@ -200,6 +183,9 @@
       if (downloadBtn) {
         downloadBtn.href = exeAsset.browser_download_url;
       }
+      if (downloadBtnSecondary) {
+        downloadBtnSecondary.href = exeAsset.browser_download_url;
+      }
       if (assetFilenameEl) {
         assetFilenameEl.textContent = exeAsset.name;
       }
@@ -207,8 +193,12 @@
         assetSizeEl.textContent = formatMegabytes(exeAsset.size);
       }
     } else {
+      var fallbackHref = (data && data.html_url) ? data.html_url : FALLBACK_RELEASE_URL;
       if (downloadBtn) {
-        downloadBtn.href = (data && data.html_url) ? data.html_url : FALLBACK_RELEASE_URL;
+        downloadBtn.href = fallbackHref;
+      }
+      if (downloadBtnSecondary) {
+        downloadBtnSecondary.href = fallbackHref;
       }
       if (assetFilenameEl) {
         assetFilenameEl.textContent = 'RigCare-' + version + '-x64.exe';
@@ -319,21 +309,44 @@
     document.body.removeChild(textarea);
   }
 
-  if (copyBtn && psCommandEl) {
-    copyBtn.addEventListener('click', function () {
+  function bindCopyTrigger(btn, labelEl) {
+    if (!btn || !psCommandEl) {
+      return;
+    }
+    btn.addEventListener('click', function () {
       var cmd = psCommandEl.textContent ? psCommandEl.textContent.trim() : '';
       if (!cmd) {
         return;
       }
+      var onCopied = function () {
+        btn.classList.add('is-copied');
+        if (labelEl) {
+          labelEl.textContent = 'Copied';
+        }
+        window.setTimeout(function () {
+          btn.classList.remove('is-copied');
+          if (labelEl) {
+            labelEl.textContent = 'Copy';
+          }
+        }, 2000);
+      };
+
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(cmd).then(showCopiedState).catch(function () {
+        navigator.clipboard.writeText(cmd).then(onCopied).catch(function () {
           fallbackCopyText(cmd);
+          onCopied();
         });
       } else {
         fallbackCopyText(cmd);
+        onCopied();
       }
     });
   }
+
+  bindCopyTrigger(copyBtn, copyBtnText);
+  extraCopyBtns.forEach(function (btn) {
+    bindCopyTrigger(btn, btn.querySelector('.copy-btn-label'));
+  });
 
   /* ========================================================================
      3. Interactive Notch Sandbox
