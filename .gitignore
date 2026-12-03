@@ -1,0 +1,12 @@
+# Local agent instructions
+agents.md
+AGENTS.md
+
+# OS / editor temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+
+# Hallmark run artifacts
+.hallmark/

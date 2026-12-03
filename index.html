@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en" class="dark" data-mode="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta id="theme-color" name="theme-color" content="#09090B">
+  <meta name="description" content="RigCare is a Windows Dynamic Island and predictive hardware health companion featuring Ring0/WMI telemetry, Fan-Stop Guard, Live Lyrics, Worship Arc, and daily productivity tools.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="RigCare">
+  <title>RigCare - Windows Dynamic Island &amp; Predictive Hardware Companion</title>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('js');
+      var mode = 'dark';
+      try {
+        if (window.localStorage.getItem('rigcare-theme') === 'light') {
+          mode = 'light';
+        }
+      } catch (error) {
+        mode = 'dark';
+      }
+      root.dataset.mode = mode;
+      root.classList.toggle('dark', mode === 'dark');
+      var themeColor = document.getElementById('theme-color');
+      if (themeColor) {
+        themeColor.setAttribute('content', mode === 'light' ? '#FAFAFA' : '#09090B');
+      }
+    })();
+  </script>
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png">
+  <link rel="apple-touch-icon" href="assets/icons/rigcare-logo.png">
+
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <div id="header-bar" class="header-bar">
+      <a href="#home" class="brand" aria-label="RigCare Home">
+        <img
+          src="assets/icons/rigcare-logo.png"
+          alt="RigCare logo"
+          width="30"
+          height="30"
+          class="brand-logo-img"
+        >
+        <span class="brand-name" translate="no">RigCare</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="#home" class="nav-link is-active" data-section="home">Home</a>
+        <a href="#preview" class="nav-link" data-section="preview">Preview</a>
+        <a href="#features" class="nav-link" data-section="features">Features</a>
+        <a href="#install" class="nav-link" data-section="install">Install</a>
+        <a href="#faq" class="nav-link" data-section="faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          id="theme-toggle"
+          class="icon-btn theme-toggle"
+          aria-label="Switch to light mode"
+          aria-pressed="true"
+        >
+          <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+
+        <a
+          href="https://github.com/zeeinz-ux/RigCare-Releases/releases"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="icon-btn"
+          aria-label="View RigCare Releases on GitHub"
+          title="GitHub Releases"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path>
+            <path d="M9 18c-4.51 2-5-2-7-2"></path>
+          </svg>
+        </a>
+
+        <a href="#install" class="nav-cta">
+          <span>Download</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"></path>
+            <path d="m12 5 7 7-7 7"></path>
+          </svg>
+        </a>
+
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          class="mobile-menu-btn"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+        >
+          <svg id="mobile-icon-open" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" x2="20" y1="12" y2="12"></line>
+            <line x1="4" x2="20" y1="6" y2="6"></line>
+            <line x1="4" x2="20" y1="18" y2="18"></line>
+          </svg>
+          <svg id="mobile-icon-close" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-drawer" class="mobile-drawer" hidden>
+      <nav class="mobile-nav" aria-label="Mobile Navigation">
+        <a href="#home" class="mobile-nav-link is-active" data-section="home">Home</a>
+        <a href="#preview" class="mobile-nav-link" data-section="preview">Preview</a>
+        <a href="#features" class="mobile-nav-link" data-section="features">Features</a>
+        <a href="#install" class="mobile-nav-link" data-section="install">Install</a>
+        <a href="#faq" class="mobile-nav-link" data-section="faq">FAQ</a>
+        <a href="#install" class="mobile-cta">Download for Windows</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="home" class="hero-section" aria-labelledby="hero-title">
+      <div class="container intro-inner">
+        <h1 id="hero-title" class="hero-title">
+          <span>The hardware notch</span>
+          <span>Windows deserves.</span>
+        </h1>
+        <p class="hero-subtitle">
+          Ring0 thermals, lyrics, worship, hydration, and a file shelf in Windows.
+        </p>
+
+        <div id="install" class="hero-actions">
+          <div class="hero-cta-row">
+            <a
+              id="download-exe-btn"
+              href="https://github.com/zeeinz-ux/RigCare-Releases/releases"
+              class="btn-primary-pill"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download for Windows</span>
+            </a>
+
+            <div class="ps-pill" aria-label="PowerShell One-Line Installer">
+              <span class="ps-prompt mono-text" aria-hidden="true">&gt;</span>
+              <code id="ps-command" class="ps-code" translate="no">irm https://zeeinz-ux.github.io/RigCare-Releases/install.ps1 | iex</code>
+              <button
+                type="button"
+                id="copy-ps-btn"
+                class="copy-btn"
+                aria-label="Copy PowerShell install command"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                </svg>
+                <span id="copy-btn-text">Copy</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="download-meta" class="download-meta" aria-live="polite">
+            <span id="asset-filename" class="mono-text">Checking latest release…</span>
+            <span class="meta-sep" aria-hidden="true">/</span>
+            <span id="asset-size" class="mono-text">Windows 10 &amp; 11</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="preview" class="stage-section" aria-label="Interactive RigCare Notch Stage">
+      <div class="container">
+        <div class="desktop-stage">
+          <div class="stage-screen">
+            <div class="stage-horizon-arc" aria-hidden="true"></div>
+            <div class="stage-fade-bottom" aria-hidden="true"></div>
+
+            <div class="island-anchor">
+              <div id="notch-capsule" class="notch-capsule" data-mode="telemetry">
+                <div id="notch-content" class="notch-content" aria-live="polite">
+                  <!-- Populated and updated dynamically by app.js -->
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-controls">
+              <div class="sandbox-switcher" role="tablist" aria-label="RigCare Notch Modules">
+                <button type="button" class="switcher-btn is-active" role="tab" aria-selected="true" data-mode="telemetry">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                  </svg>
+                  <span>Telemetry</span>
+                </button>
+                <button type="button" class="switcher-btn" role="tab" aria-selected="false" data-mode="lyrics">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 18V5l12-2v13"></path>
+                    <circle cx="6" cy="18" r="3"></circle>
+                    <circle cx="18" cy="16" r="3"></circle>
+                  </svg>
+                  <span>Live Lyrics</span>
+                </button>
+                <button type="button" class="switcher-btn" role="tab" aria-selected="false" data-mode="worship">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                  </svg>
+                  <span>Worship Arc</span>
+                </button>
+                <button type="button" class="switcher-btn" role="tab" aria-selected="false" data-mode="hydration">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                  </svg>
+                  <span>Hydration</span>
+                </button>
+                <button type="button" class="switcher-btn" role="tab" aria-selected="false" data-mode="shelf">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path>
+                  </svg>
+                  <span>File Shelf</span>
+                </button>
+                <button type="button" class="switcher-btn" role="tab" aria-selected="false" data-mode="translate">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m5 8 6 6"></path>
+                    <path d="m4 14 6-6 2-3"></path>
+                    <path d="M2 5h12"></path>
+                    <path d="M7 2h1"></path>
+                    <path d="m22 22-5-10-5 10"></path>
+                    <path d="M14 18h6"></path>
+                  </svg>
+                  <span>Translate</span>
+                </button>
+              </div>
+              <p class="stage-caption">Interactive Windows Dynamic Island preview. Select any module to inspect live notch state.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="bento-section" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="features-title" class="section-title">Built for Predictive Telemetry and Calm Daily Flow</h2>
+          <p class="section-lead">
+            A single lightweight WebView2 canvas paired with an isolated Ring0/WMI sensor worker catches hardware drift early without interrupting your work.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card bento-span-7">
+            <div class="card-top">
+              <div class="card-icon accent-sky" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                  <rect x="9" y="9" width="6" height="6"></rect>
+                  <path d="M15 2v2"></path>
+                  <path d="M15 20v2"></path>
+                  <path d="M2 15h2"></path>
+                  <path d="M2 9h2"></path>
+                  <path d="M20 15h2"></path>
+                  <path d="M20 9h2"></path>
+                  <path d="M9 2v2"></path>
+                  <path d="M9 20v2"></path>
+                </svg>
+              </div>
+              <span class="card-badge mono-text">Ring0 + WMI</span>
+            </div>
+
+            <h3 class="card-title">Hardware Telemetry &amp; Predictive Diagnostics</h3>
+            <p class="card-desc">
+              Read package thermals, GPU load, and fan RPM through an unprivileged UI paired with a dedicated sensor worker. RigCare tracks Idle Floor Drift to predict thermal paste wear or dust buildup before throttling begins, and exports full PDF Health Reports.
+            </p>
+
+            <div class="telemetry-spec-grid">
+              <div class="spec-tile">
+                <span class="spec-label">CPU &amp; GPU Core</span>
+                <span class="spec-val mono-text">Ring0 MSR + NVAPI/ADL</span>
+              </div>
+              <div class="spec-tile">
+                <span class="spec-label">Cooling Safety</span>
+                <span class="spec-val mono-text">Fan-Stop Guard Alerts</span>
+              </div>
+              <div class="spec-tile">
+                <span class="spec-label">Storage &amp; Power</span>
+                <span class="spec-val mono-text">S.M.A.R.T. NVMe + Battery Wear</span>
+              </div>
+              <div class="spec-tile">
+                <span class="spec-label">Maintenance</span>
+                <span class="spec-val mono-text">Idle Floor Drift &amp; PDF Report</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="bento-card bento-span-5">
+            <div class="card-top">
+              <div class="card-icon accent-emerald" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="6" x2="10" y1="11" y2="11"></line>
+                  <line x1="8" x2="8" y1="9" y2="13"></line>
+                  <line x1="15" x2="15.01" y1="12" y2="12"></line>
+                  <line x1="18" x2="18.01" y1="10" y2="10"></line>
+                  <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"></path>
+                </svg>
+              </div>
+              <span class="card-badge mono-text">Zero-Lag</span>
+            </div>
+
+            <h3 class="card-title">Zero-Lag Gaming &amp; Auto-Start</h3>
+            <p class="card-desc">
+              A single lightweight canvas automatically hides during fullscreen games. Summon the island anytime without stealing window focus, and boot cleanly on Windows startup without UAC pop-ups.
+            </p>
+
+            <ul class="tech-list">
+              <li>
+                <svg class="tech-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Non-activating overlay via <code class="inline-code" translate="no">WS_EX_NOACTIVATE</code></span>
+              </li>
+              <li>
+                <svg class="tech-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Automatic fullscreen game detection &amp; pause</span>
+              </li>
+              <li>
+                <svg class="tech-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Scheduled Task auto-boot free of UAC prompts</span>
+              </li>
+            </ul>
+          </article>
+
+          <article class="bento-card bento-span-5">
+            <div class="card-top">
+              <div class="card-icon accent-neutral" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 18V5l12-2v13"></path>
+                  <circle cx="6" cy="18" r="3"></circle>
+                  <circle cx="18" cy="16" r="3"></circle>
+                </svg>
+              </div>
+              <span class="card-badge">Media session + mixer</span>
+            </div>
+
+            <h3 class="card-title">Immersive Media &amp; Live Lyrics</h3>
+            <p class="card-desc">
+              Control any playing track through Windows SMTC, balance volume per application in a compact audio mixer, and follow time-synced lyrics inside the expanded capsule.
+            </p>
+
+            <div class="mini-mixer" aria-hidden="true">
+              <div class="mixer-row">
+                <span class="mixer-app">Spotify.exe</span>
+                <div class="mixer-track"><div class="mixer-fill" style="width: 78%;"></div></div>
+                <span class="mixer-pct mono-text">78%</span>
+              </div>
+              <div class="mixer-row">
+                <span class="mixer-app">Discord.exe</span>
+                <div class="mixer-track"><div class="mixer-fill emerald-fill" style="width: 54%;"></div></div>
+                <span class="mixer-pct mono-text">54%</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="bento-card bento-span-7">
+            <div class="card-top">
+              <div class="card-icon accent-amber" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 2v2"></path>
+                  <path d="M12 20v2"></path>
+                  <path d="m4.93 4.93 1.41 1.41"></path>
+                  <path d="m17.66 17.66 1.41 1.41"></path>
+                  <path d="M2 12h2"></path>
+                  <path d="M20 12h2"></path>
+                  <path d="m6.34 17.66-1.41 1.41"></path>
+                  <path d="m19.07 4.93-1.41 1.41"></path>
+                </svg>
+              </div>
+              <span class="card-badge mono-text">Daily Companion</span>
+            </div>
+
+            <h3 class="card-title">Inclusive Worship &amp; Daily Companion</h3>
+            <p class="card-desc">
+              Stay grounded through long sessions with multi-faith worship schedules, subtle hydration pacing, and instant utility shelves built into one unified notch.
+            </p>
+
+            <div class="companion-pills">
+              <div class="companion-item">
+                <span class="companion-name">Worship Arc</span>
+                <span class="companion-detail">Astronomical Islam + Sun/Moon curve, Christian, Hindu, Buddhist, and Custom timers</span>
+              </div>
+              <div class="companion-item">
+                <span class="companion-name">Hydration Ring Tracker</span>
+                <span class="companion-detail">Adaptive intake reminders with one-click notch logging</span>
+              </div>
+              <div class="companion-item">
+                <span class="companion-name">Temporary File &amp; Folder Shelf</span>
+                <span class="companion-detail">Drag-and-drop staging tray across virtual desktops</span>
+              </div>
+              <div class="companion-item">
+                <span class="companion-name">Quick Translate &amp; Voice-to-Clipboard</span>
+                <span class="companion-detail">Instant Google Translate popover and fast speech transcription</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="faq-section" aria-labelledby="faq-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="faq-title" class="section-title">System Requirements &amp; Trust Notes</h2>
+          <p class="section-lead">
+            Engineered for 64-bit Windows machines with transparent privilege separation and zero background bloat.
+          </p>
+        </div>
+
+        <div class="faq-grid">
+          <div class="faq-card">
+            <h3 class="faq-q">System Requirements</h3>
+            <ul class="req-list">
+              <li>
+                <span class="req-key">Operating System</span>
+                <span class="req-val mono-text">Windows 10 / 11 (64-bit)</span>
+              </li>
+              <li>
+                <span class="req-key">UI Runtime</span>
+                <span class="req-val mono-text">Microsoft Edge WebView2 Runtime</span>
+              </li>
+              <li>
+                <span class="req-key">Network</span>
+                <span class="req-val">Only for installer, updates, lyrics &amp; translate</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="faq-card">
+            <h3 class="faq-q">Why does Windows SmartScreen appear on indie installers?</h3>
+            <p class="faq-a">
+              RigCare is distributed directly as an independent release. When Windows SmartScreen prompts on a newly published build, click <strong>More info</strong> and then <strong>Run anyway</strong>. All official binaries are hosted exclusively on the public GitHub Releases page.
+            </p>
+          </div>
+
+          <div class="faq-card">
+            <h3 class="faq-q">How do updates and sensor permissions work?</h3>
+            <p class="faq-a">
+              The main RigCare interface runs without administrator privileges. Only the isolated sensor worker requests elevation to read Ring0 MSR and fan telemetry. Built-in update checks query this repository so you always stay current.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="brand-name" translate="no">RigCare</span>
+        <span class="footer-copy">Copyright &copy; <span id="footer-year">2026</span> <a href="https://github.com/zeeinz-ux" target="_blank" rel="noopener noreferrer" class="footer-link">zeeinz-ux</a>.</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/zeeinz-ux/RigCare-Releases/releases" target="_blank" rel="noopener noreferrer" class="footer-link">Releases</a>
+        <a href="https://github.com/zeeinz-ux/RigCare-Releases/releases" target="_blank" rel="noopener noreferrer" class="footer-link">Changelog</a>
+        <a href="https://github.com/zeeinz-ux/RigCare-Releases" target="_blank" rel="noopener noreferrer" class="footer-link">Repository</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/app.js" defer></script>
+  <script>
+    (function () {
+      if (!('serviceWorker' in navigator)) {
+        return;
+      }
+      var isSecureContext = window.location.protocol === 'https:' ||
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1';
+      if (!isSecureContext) {
+        return;
+      }
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {
+          /* Service worker is optional; keep the page usable without it. */
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

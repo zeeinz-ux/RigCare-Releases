@@ -1,47 +1,38 @@
 # RigCare
 
-RigCare adalah aplikasi Windows yang menampilkan pemantauan suhu dan kesehatan hardware PC atau laptop dalam antarmuka Dynamic Island.
+RigCare adalah aplikasi desktop Windows ringan yang menghadirkan pemantauan kesehatan hardware tingkat lanjut dan pendamping produktivitas harian dalam antarmuka Dynamic Island.
 
-## Unduh
+Halaman rilis web tersedia di: `https://zeeinz-ux.github.io/RigCare-Releases/`
 
-Installer Windows tersedia di halaman **[Releases](https://github.com/zeeinz-ux/RigCare-Releases/releases)**. Pilih versi terbaru, lalu unduh file installer `.exe`.
+## Ringkasan Fitur
 
-> Jika belum ada rilis yang ditampilkan, installer publik belum tersedia.
-
-## Persyaratan
-
-- Windows 10 atau Windows 11, 64-bit
-- WebView2 Runtime (umumnya sudah tersedia di Windows 10/11)
-- Koneksi internet hanya diperlukan untuk mengunduh installer dan memeriksa pembaruan
+- **Hardware Telemetry & Predictive Diagnostics**: Pemantauan suhu CPU/GPU via Ring0 MSR dan WMI, Fan-Stop Guard, kesehatan S.M.A.R.T. SSD/NVMe dan baterai, pelacakan Idle Floor Drift untuk prediksi pembersihan/repasta, serta ekspor PDF Health Report.
+- **Zero-Lag Gaming & Auto-Start**: Kanvas tunggal ringan berbasis WebView2, auto-hide saat game fullscreen berjalan, shortcut summon tanpa mencuri fokus jendela (`WS_EX_NOACTIVATE`), dan auto-boot bebas pop-up UAC.
+- **Immersive Media & Live Lyrics**: Kontrol pemutaran SMTC, mixer audio per-aplikasi, serta lirik tersinkronisasi secara real-time.
+- **Inclusive Worship & Daily Companion**: Jadwal ibadah otomatis (Islam astronomis dengan kurva Matahari/Bulan, Kristen, Hindu, Buddha, dan Custom), Hydration Ring Tracker, Temporary File & Folder Shelf, Quick Google Translate, serta Voice-to-Clipboard.
 
 ## Instalasi
 
-### PowerShell
+### PowerShell (1 Baris)
 
-Jalankan perintah ini di PowerShell untuk mengunduh dan menjalankan installer terbaru:
+Buka Windows PowerShell, lalu jalankan perintah berikut untuk mengunduh dan menjalankan installer `.exe` terbaru secara otomatis:
 
 ```powershell
-irm https://github.com/zeeinz-ux/RigCare-Releases/releases/latest/download/install.ps1 | iex
+irm https://zeeinz-ux.github.io/RigCare-Releases/install.ps1 | iex
 ```
 
-### Command Prompt (CMD)
+### Unduhan Manual (.exe)
 
-```cmd
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://github.com/zeeinz-ux/RigCare-Releases/releases/latest/download/install.ps1 | iex"
-```
+1. Buka halaman **[Releases](https://github.com/zeeinz-ux/RigCare-Releases/releases)** atau landing page **[RigCare Releases](https://zeeinz-ux.github.io/RigCare-Releases/)**.
+2. Unduh aset installer Windows `.exe` versi terbaru.
+3. Jalankan file installer dan ikuti petunjuk pemasangan. Jika Windows SmartScreen muncul pada rilis baru, pilih **More info** lalu **Run anyway**.
 
-Perintah terminal tersedia pada rilis yang menyertakan asset `install.ps1`. Jika asset belum tersedia atau perintah menghasilkan 404, gunakan instalasi manual:
+## Persyaratan Sistem
 
-1. Unduh installer `.exe` dari halaman [Releases](https://github.com/zeeinz-ux/RigCare-Releases/releases).
-2. Jalankan file `.exe` dan ikuti petunjuk pemasangan.
-3. Saat aplikasi meminta izin administrator untuk worker sensor, setujui jika Anda ingin pembacaan sensor hardware.
+- Windows 10 atau Windows 11 (64-bit)
+- Microsoft Edge WebView2 Runtime (umumnya sudah terpasang di Windows 10 dan 11)
+- Koneksi internet hanya dibutuhkan saat mengunduh installer, memeriksa pembaruan, mengambil lirik, atau menggunakan terjemahan cepat
 
-RigCare menjalankan aplikasi utama tanpa hak administrator. Komponen worker sensor meminta izin terpisah untuk membaca data hardware.
+## Pembaruan & Keamanan
 
-## Pembaruan
-
-RigCare dapat memeriksa pembaruan dari dalam aplikasi. Rilis dan metadata pembaruan dipublikasikan di repositori ini.
-
-## Catatan
-
-Repositori ini digunakan untuk distribusi installer dan artefak rilis RigCare. Ketersediaan unduhan mengikuti rilis yang dipublikasikan di halaman **[Releases](https://github.com/zeeinz-ux/RigCare-Releases/releases)**.
+Aplikasi utama RigCare berjalan tanpa hak administrator. Komponen worker sensor terpisah meminta izin secara terisolasi untuk membaca telemetri hardware Ring0/WMI. Pembaruan aplikasi dapat diperiksa langsung dari dalam RigCare melalui repositori ini.
