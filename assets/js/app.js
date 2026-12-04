@@ -69,8 +69,6 @@
   var mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
   var mobileMenuBtn = document.getElementById('mobile-menu-btn');
   var mobileDrawer = document.getElementById('mobile-drawer');
-  var mobileIconOpen = document.getElementById('mobile-icon-open');
-  var mobileIconClose = document.getElementById('mobile-icon-close');
   var SECTION_IDS = ['home', 'preview', 'features', 'install', 'faq'];
   var scrollRafId = 0;
 
@@ -132,17 +130,18 @@
     if (!mobileDrawer || !mobileMenuBtn) {
       return;
     }
-    mobileDrawer.hidden = !isOpen;
+    mobileDrawer.classList.toggle('is-open', isOpen);
+    mobileDrawer.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
     mobileMenuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    if (mobileIconOpen && mobileIconClose) {
-      mobileIconOpen.hidden = isOpen;
-      mobileIconClose.hidden = !isOpen;
-    }
+  }
+
+  function isMobileDrawerOpen() {
+    return !!mobileDrawer && mobileDrawer.classList.contains('is-open');
   }
 
   if (mobileMenuBtn && mobileDrawer) {
     mobileMenuBtn.addEventListener('click', function () {
-      setMobileDrawerOpen(mobileDrawer.hidden);
+      setMobileDrawerOpen(!isMobileDrawerOpen());
     });
 
     mobileDrawer.querySelectorAll('a').forEach(function (link) {
@@ -152,11 +151,25 @@
     });
 
     document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && !mobileDrawer.hidden) {
+      if (event.key === 'Escape' && isMobileDrawerOpen()) {
         setMobileDrawerOpen(false);
         mobileMenuBtn.focus();
       }
     });
+
+    var desktopQuery = window.matchMedia('(min-width: 769px)');
+
+    function closeDrawerOnDesktop(event) {
+      if (event.matches && isMobileDrawerOpen()) {
+        setMobileDrawerOpen(false);
+      }
+    }
+
+    if (desktopQuery.addEventListener) {
+      desktopQuery.addEventListener('change', closeDrawerOnDesktop);
+    } else if (desktopQuery.addListener) {
+      desktopQuery.addListener(closeDrawerOnDesktop);
+    }
   }
 
   /* ========================================================================
