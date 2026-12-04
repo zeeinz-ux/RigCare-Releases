@@ -73,14 +73,13 @@
   var mobileIconClose = document.getElementById('mobile-icon-close');
   var SECTION_IDS = ['home', 'preview', 'features', 'install', 'faq'];
   var scrollRafId = 0;
-  var hasSectionObserver = false;
 
   function setActiveNavSection(activeId) {
     navLinks.forEach(function (link) {
       var isActive = link.getAttribute('data-section') === activeId;
       link.classList.toggle('is-active', isActive);
       if (isActive) {
-        link.setAttribute('aria-current', 'page');
+        link.setAttribute('aria-current', 'location');
       } else {
         link.removeAttribute('aria-current');
       }
@@ -89,7 +88,7 @@
       var isActive = link.getAttribute('data-section') === activeId;
       link.classList.toggle('is-active', isActive);
       if (isActive) {
-        link.setAttribute('aria-current', 'page');
+        link.setAttribute('aria-current', 'location');
       } else {
         link.removeAttribute('aria-current');
       }
@@ -106,7 +105,7 @@
     var current = SECTION_IDS[0];
     for (var i = 0; i < SECTION_IDS.length; i += 1) {
       var el = document.getElementById(SECTION_IDS[i]);
-      if (el && el.offsetTop <= triggerY) {
+      if (el && el.getBoundingClientRect().top + window.scrollY <= triggerY) {
         current = SECTION_IDS[i];
       }
     }
@@ -126,6 +125,7 @@
 
   window.addEventListener('scroll', scheduleHeaderUpdate, { passive: true });
   window.addEventListener('resize', scheduleHeaderUpdate, { passive: true });
+  window.addEventListener('load', scheduleHeaderUpdate);
   updateHeaderOnScroll();
 
   function setMobileDrawerOpen(isOpen) {
@@ -150,6 +150,13 @@
         setMobileDrawerOpen(false);
       });
     });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !mobileDrawer.hidden) {
+        setMobileDrawerOpen(false);
+        mobileMenuBtn.focus();
+      }
+    });
   }
 
   /* ========================================================================
@@ -164,20 +171,45 @@
     return mb.toFixed(1) + ' MB';
   }
 
-  function applyReleaseMetadata(data) {
-    var version = data && data.tag_name ? data.tag_name : FALLBACK_VERSION;
+  function pickInstallerAsset(assets, version) {
+    var named = (Array.isArray(assets) ? assets : []).filter(function (asset) {
+      return asset && typeof asset.name === 'string';
+    });
 
-    var exeAsset = null;
-    if (data && Array.isArray(data.assets)) {
-      exeAsset = data.assets.find(function (asset) {
-        return asset && typeof asset.name === 'string' && /-setup\.exe$/i.test(asset.name);
+    var bareVersion = String(version || '').replace(/^v/i, '');
+
+    function matching(pattern) {
+      return named.filter(function (asset) {
+        return pattern.test(asset.name);
       });
-      if (!exeAsset) {
-        exeAsset = data.assets.find(function (asset) {
-          return asset && typeof asset.name === 'string' && /\.exe$/i.test(asset.name);
-        });
+    }
+
+    function newest(items) {
+      return items.slice().sort(function (a, b) {
+        return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+      })[0] || null;
+    }
+
+    var setupAssets = matching(/-setup\.exe$/i);
+
+    /* Release assets keep old installers from previous tags, and the API order is
+       upload order, not version order. Prefer the asset named after this release,
+       then the most recently uploaded setup, then any executable. */
+    if (bareVersion) {
+      var versionAsset = newest(setupAssets.filter(function (asset) {
+        return asset.name.indexOf(bareVersion) !== -1;
+      }));
+      if (versionAsset) {
+        return versionAsset;
       }
     }
+
+    return newest(setupAssets) || newest(matching(/\.exe$/i));
+  }
+
+  function applyReleaseMetadata(data) {
+    var version = data && data.tag_name ? data.tag_name : FALLBACK_VERSION;
+    var exeAsset = pickInstallerAsset(data && data.assets, version);
 
     if (exeAsset && exeAsset.browser_download_url) {
       if (downloadBtn) {
@@ -201,7 +233,7 @@
         downloadBtnSecondary.href = fallbackHref;
       }
       if (assetFilenameEl) {
-        assetFilenameEl.textContent = 'RigCare-' + version + '-x64.exe';
+        assetFilenameEl.textContent = 'RigCare_' + String(version).replace(/^v/i, '') + '_x64-setup.exe';
       }
       if (assetSizeEl) {
         assetSizeEl.textContent = 'GitHub Releases';
@@ -593,23 +625,72 @@
     }
   }
 
-  switcherBtns.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var mode = btn.getAttribute('data-mode');
-      if (!mode || mode === activeMode) {
-        return;
-      }
-      activeMode = mode;
+  var switcherCount = switcherBtns.length;
 
-      switcherBtns.forEach(function (other) {
-        var isTarget = other === btn;
-        other.classList.toggle('is-active', isTarget);
-        other.setAttribute('aria-selected', isTarget ? 'true' : 'false');
-      });
+  function activateSwitcher(btn, moveFocus) {
+    var mode = btn.getAttribute('data-mode');
+    if (!mode) {
+      return;
+    }
 
+    var changed = mode !== activeMode;
+    activeMode = mode;
+
+    switcherBtns.forEach(function (other) {
+      var isTarget = other === btn;
+      other.classList.toggle('is-active', isTarget);
+      other.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+      other.setAttribute('tabindex', isTarget ? '0' : '-1');
+    });
+
+    if (notchCapsule) {
+      notchCapsule.setAttribute('aria-labelledby', btn.id);
+    }
+    if (moveFocus) {
+      btn.focus();
+    }
+    if (changed) {
       renderNotchContent(true);
+    }
+  }
+
+  switcherBtns.forEach(function (btn, index) {
+    var mode = btn.getAttribute('data-mode');
+    if (mode) {
+      btn.id = 'notch-tab-' + mode;
+      btn.setAttribute('aria-controls', 'notch-capsule');
+      btn.setAttribute('tabindex', btn.classList.contains('is-active') ? '0' : '-1');
+    }
+
+    btn.addEventListener('click', function () {
+      activateSwitcher(btn, false);
+    });
+
+    btn.addEventListener('keydown', function (event) {
+      var next = -1;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+        next = (index + 1) % switcherCount;
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+        next = (index - 1 + switcherCount) % switcherCount;
+      } else if (event.key === 'Home') {
+        next = 0;
+      } else if (event.key === 'End') {
+        next = switcherCount - 1;
+      }
+      if (next >= 0) {
+        event.preventDefault();
+        activateSwitcher(switcherBtns[next], true);
+      }
     });
   });
+
+  if (notchCapsule) {
+    notchCapsule.setAttribute('role', 'tabpanel');
+    var initialTab = document.querySelector('.switcher-btn.is-active');
+    if (initialTab) {
+      notchCapsule.setAttribute('aria-labelledby', initialTab.id);
+    }
+  }
 
   window.setInterval(function () {
     telemetryTick += 1;

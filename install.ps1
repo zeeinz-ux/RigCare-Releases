@@ -29,18 +29,28 @@ if (-not $release -or -not $release.assets) {
     return
 }
 
-$asset = $release.assets | Where-Object { $_.name -match '-setup\.exe$' } | Select-Object -First 1
+$version = if ($release.tag_name) { $release.tag_name } else { 'latest' }
+# Release assets keep installers from previous tags, and the API lists them in
+# upload order. Prefer the asset named after this tag, then the newest upload.
+$bareVersion = $version -replace '^v', ''
+$setupAssets = @($release.assets | Where-Object { $_.name -match '-setup\.exe$' })
+
+$asset = $null
+if ($bareVersion -and $bareVersion -ne 'latest') {
+    $asset = @($setupAssets | Where-Object { $_.name -like "*$bareVersion*" } | Sort-Object -Property created_at -Descending) | Select-Object -First 1
+}
 if (-not $asset) {
-    $asset = $release.assets | Where-Object { $_.name -match '\.exe$' } | Select-Object -First 1
+    $asset = @($setupAssets | Sort-Object -Property created_at -Descending) | Select-Object -First 1
+}
+if (-not $asset) {
+    $asset = @($release.assets | Where-Object { $_.name -match '\.exe$' } | Sort-Object -Property created_at -Descending) | Select-Object -First 1
 }
 
 if (-not $asset) {
-    Write-Host "No Windows .exe installer asset found in release $($release.tag_name)." -ForegroundColor Red
+    Write-Host "No Windows .exe installer asset found in release $version." -ForegroundColor Red
     Write-Host 'Visit https://github.com/zeeinz-ux/RigCare-Releases/releases for manual download.' -ForegroundColor Yellow
     return
 }
-
-$version = if ($release.tag_name) { $release.tag_name } else { 'latest' }
 $fileName = $asset.name
 $downloadUrl = $asset.browser_download_url
 $tempDir = $env:TEMP
