@@ -1,5 +1,5 @@
 /* RigCare static cache. Cache-first for the release hub, network fallback for misses. */
-var CACHE_NAME = 'rigcare-static-v14';
+var CACHE_NAME = 'rigcare-static-v15';
 var PRECACHE = [
   './',
   './index.html',
@@ -51,6 +51,38 @@ self.addEventListener('fetch', function (event) {
 
   var url = new URL(request.url);
   if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  var pathname = url.pathname;
+  var isNetworkFirst =
+    request.mode === 'navigate' ||
+    pathname === '/' ||
+    pathname.endsWith('/index.html') ||
+    pathname.endsWith('/assets/js/app.js');
+
+  if (isNetworkFirst) {
+    event.respondWith(
+      fetch(request).then(function (response) {
+        if (response && response.ok) {
+          var copy = response.clone();
+          caches.open(CACHE_NAME).then(function (cache) {
+            cache.put(request, copy);
+          });
+        }
+        return response;
+      }).catch(function () {
+        return caches.match(request).then(function (cached) {
+          if (cached) {
+            return cached;
+          }
+          if (request.mode === 'navigate') {
+            return caches.match('./index.html');
+          }
+          return Response.error();
+        });
+      })
+    );
     return;
   }
 

@@ -102,8 +102,17 @@
           alt="RigCare logo"
           width="30"
           height="30"
+          fetchpriority="high"
           class="brand-logo-img"
         >
+        <script>
+          (function () {
+            var navLogo = document.getElementById('nav-logo');
+            if (navLogo) {
+              navLogo.src = document.documentElement.dataset.mode === 'dark' ? 'assets/icons/rigcare-logo-dark.png' : 'assets/icons/rigcare-logo-light.png';
+            }
+          })();
+        </script>
         <span class="brand-name" translate="no">RigCare</span>
       </a>
 
