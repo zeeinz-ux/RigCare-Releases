@@ -1,5 +1,5 @@
 /* RigCare static cache. Cache-first for the release hub, network fallback for misses. */
-var CACHE_NAME = 'rigcare-static-v12';
+var CACHE_NAME = 'rigcare-static-v13';
 var PRECACHE = [
   './',
   './index.html',

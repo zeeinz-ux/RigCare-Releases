@@ -299,21 +299,6 @@ body {
   border: 1px solid var(--border-hairline);
 }
 
-[data-mode="light"] .brand-logo-dark,
-[data-mode="dark"] .brand-logo-light {
-  display: none;
-}
-
-[data-mode="light"] .brand-logo-light,
-[data-mode="dark"] .brand-logo-dark {
-  display: block;
-}
-
-[data-mode="dark"] .logo-light,
-[data-mode="light"] .logo-dark {
-  display: none;
-}
-
 .brand-name {
   font-size: 1rem;
   font-weight: 700;
