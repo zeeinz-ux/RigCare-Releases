@@ -54,7 +54,7 @@
 
     var navLogo = document.getElementById('nav-logo');
     if (navLogo) {
-      navLogo.src = nextMode === 'dark' ? 'assets/icons/rigcare-logo-dark.png' : 'assets/icons/rigcare-logo-light.png';
+      navLogo.src = nextMode === 'dark' ? 'assets/icons/rigcare-logo-light.png' : 'assets/icons/rigcare-logo-dark.png';
     }
 
     if (persist) {
@@ -278,9 +278,30 @@
   }
 
   function setLoadingState(isLoading) {
+    /* Both download links share one loading state (see AGENTS.md): the hero
+       pill and the install-card pill must never disagree about aria-busy,
+       the .is-loading visual, or the "Checking version…" label. */
+    var downloadBtnText = document.getElementById('download-btn-text');
+    var downloadBtnTextSecondary = document.getElementById('download-btn-text-secondary');
     if (downloadBtn) {
-      downloadBtn.setAttribute('aria-busy', isLoading ? 'true' : 'false');
+      if (isLoading) {
+        downloadBtn.setAttribute('aria-busy', 'true');
+      } else {
+        downloadBtn.removeAttribute('aria-busy');
+      }
       downloadBtn.classList.toggle('is-loading', isLoading);
+    }
+    if (downloadBtnSecondary) {
+      if (isLoading) {
+        downloadBtnSecondary.setAttribute('aria-busy', 'true');
+      } else {
+        downloadBtnSecondary.removeAttribute('aria-busy');
+      }
+      downloadBtnSecondary.classList.toggle('is-loading', isLoading);
+    }
+    if (isLoading) {
+      if (downloadBtnText) downloadBtnText.textContent = 'Checking version…';
+      if (downloadBtnTextSecondary) downloadBtnTextSecondary.textContent = 'Checking version…';
     }
     if (assetFilenameEl) {
       assetFilenameEl.textContent = isLoading ? 'Checking latest release…' : assetFilenameEl.textContent;
@@ -291,8 +312,25 @@
     }
   }
 
+  /* Only https://github.com URLs may become download hrefs. API payloads and
+     cached payloads are untrusted input: a poisoned or stale cache entry must
+     never point the download buttons at a third-party or script URL. */
+  function isValidGithubUrl(value) {
+    if (typeof value !== 'string' || !value.trim()) {
+      return false;
+    }
+    try {
+      var parsed = new URL(value.trim());
+      return parsed.protocol === 'https:' && parsed.hostname === 'github.com';
+    } catch (err) {
+      return false;
+    }
+  }
+
   function updateDOMWithRelease(data) {
-    var version = data && data.tag_name ? data.tag_name : FALLBACK_VERSION;
+    var version = (data && typeof data.tag_name === 'string' && data.tag_name.trim())
+      ? data.tag_name.trim()
+      : FALLBACK_VERSION;
     var exeAsset = pickInstallerAsset(data && data.assets, version);
     var bareVersion = String(version).replace(/^v/i, '');
     var installerName = (exeAsset && exeAsset.name) ? exeAsset.name : 'RigCare_' + bareVersion + '_x64-setup.exe';
@@ -302,7 +340,13 @@
       releaseVersionEl.textContent = version;
     }
     if (releaseDateEl) {
-      releaseDateEl.textContent = formatReleaseDate(data && data.published_at) || '—';
+      var formattedDate = formatReleaseDate(data && data.published_at);
+      releaseDateEl.textContent = formattedDate || '—';
+      if (formattedDate && typeof data.published_at === 'string') {
+        releaseDateEl.setAttribute('datetime', data.published_at.trim());
+      } else {
+        releaseDateEl.removeAttribute('datetime');
+      }
     }
     if (releaseSizeEl) {
       releaseSizeEl.textContent = formatReleaseSize(exeAsset && exeAsset.size);
@@ -320,14 +364,22 @@
       var btnText = document.getElementById('download-btn-text');
       if (btnText) btnText.textContent = 'Download ' + version;
     }
+    if (downloadBtnSecondary) {
+      var btnTextSecondary = document.getElementById('download-btn-text-secondary');
+      if (btnTextSecondary) btnTextSecondary.textContent = 'Download ' + version;
+    }
 
-    if (exeAsset && exeAsset.browser_download_url) {
-      if (downloadBtn) downloadBtn.href = exeAsset.browser_download_url;
-      if (downloadBtnSecondary) downloadBtnSecondary.href = exeAsset.browser_download_url;
+    var downloadUrl = (exeAsset && isValidGithubUrl(exeAsset.browser_download_url))
+      ? exeAsset.browser_download_url.trim()
+      : null;
+
+    if (downloadUrl) {
+      if (downloadBtn) downloadBtn.href = downloadUrl;
+      if (downloadBtnSecondary) downloadBtnSecondary.href = downloadUrl;
       if (assetFilenameEl) assetFilenameEl.textContent = installerName;
       if (assetSizeEl) assetSizeEl.textContent = formatMegabytes(exeAsset.size);
     } else {
-      var fallbackHref = (data && data.html_url) ? data.html_url : FALLBACK_RELEASE_URL;
+      var fallbackHref = (data && isValidGithubUrl(data.html_url)) ? data.html_url.trim() : FALLBACK_RELEASE_URL;
       if (downloadBtn) downloadBtn.href = fallbackHref;
       if (downloadBtnSecondary) downloadBtnSecondary.href = fallbackHref;
       if (assetFilenameEl) assetFilenameEl.textContent = installerName;

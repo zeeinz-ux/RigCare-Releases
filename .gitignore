@@ -8,6 +8,8 @@ ARCHITECT_LOG.md
 Thumbs.db
 desktop.ini
 *.swp
+$null
+.vscode/
 
 # Hallmark run artifacts & local design references
 .hallmark/

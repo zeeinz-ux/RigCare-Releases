@@ -247,6 +247,7 @@ body {
   border-radius: 0;
   border: 1px solid transparent;
   background: transparent;
+  box-shadow: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -630,6 +631,7 @@ body {
   justify-content: center;
   gap: 12px;
   height: 48px;
+  min-width: 180px;
   padding: 0 24px;
   border-radius: var(--radius-pill);
   background: var(--text-primary);
@@ -651,6 +653,29 @@ body {
 
 .btn-primary-pill:active {
   transform: scale(0.97);
+}
+
+/* Loading state: toggled by setLoadingState() in app.js while the latest
+   release is fetched. Opacity only — no layout-affecting properties, so the
+   pill never shifts size between "Checking version…" and "Download vX.Y.Z".
+   Colors come from theme tokens, so both dark and light modes stay legible. */
+.btn-primary-pill.is-loading,
+.btn-secondary-pill.is-loading {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.btn-primary-pill.is-loading:hover,
+.btn-secondary-pill.is-loading:hover {
+  background: var(--text-primary);
+}
+
+.btn-secondary-pill.is-loading:hover {
+  background: var(--bg-glass);
+}
+
+.is-loading-text {
+  opacity: 0.65;
 }
 
 .ps-pill {
@@ -731,6 +756,30 @@ body {
 
 .meta-sep {
   color: var(--text-muted);
+}
+
+.hero-install-hints {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 58ch;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.hero-notch-snippet {
+  width: min(100%, 560px);
+  margin-top: 12px;
+  padding: 16px 24px 20px;
+  border-radius: 28px;
+  background: var(--bg-capsule);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--rim-top);
+  text-align: left;
 }
 
 /* ==========================================================================
@@ -1470,6 +1519,7 @@ body {
   align-items: center;
   justify-content: center;
   height: 40px;
+  min-width: 180px;
   padding: 0 20px;
   border-radius: var(--radius-pill);
   background: var(--bg-glass);
@@ -1843,6 +1893,13 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  /* Loading state is opacity-only, so it stays visible without motion. */
+  .btn-primary-pill.is-loading,
+  .btn-secondary-pill.is-loading,
+  .is-loading-text {
+    opacity: 0.65;
   }
 
   *,

@@ -98,7 +98,7 @@
       <a href="#home" class="brand" aria-label="RigCare Home">
         <img
           id="nav-logo"
-          src="assets/icons/rigcare-logo-dark.png"
+          src="assets/icons/rigcare-logo-light.png"
           alt="RigCare logo"
           width="30"
           height="30"
@@ -212,7 +212,6 @@
               href="https://github.com/zeeinz-ux/RigCare-Releases/releases"
               class="btn-primary-pill"
               aria-busy="true"
-              style="min-width: 180px; justify-content: center;"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -244,6 +243,41 @@
             <span id="asset-filename" class="mono-text">Checking latest release…</span>
             <span class="meta-sep" aria-hidden="true">/</span>
             <span id="asset-size" class="mono-text">Windows 10 &amp; 11</span>
+          </div>
+
+          <p class="hero-install-hints">
+            <span>Windows SmartScreen appears? Click More info, then Run anyway.</span>
+            <span>Requires Microsoft Edge WebView2 Runtime — usually preinstalled on Windows 10 &amp; 11.</span>
+          </p>
+
+          <div class="hero-notch-snippet" aria-hidden="true">
+            <div class="nc-row">
+              <div class="nc-left">
+                <div class="nc-badge-icon nc-sky" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                  </svg>
+                </div>
+                <div style="min-width:0;">
+                  <div class="nc-title">Ring0 Telemetry Active</div>
+                  <div class="nc-sub">Fan-Stop Guard: OK / Idle Drift +0.4 C</div>
+                </div>
+              </div>
+              <div class="nc-metrics">
+                <div class="nc-metric-pill">
+                  <span class="nc-metric-val">44 C</span>
+                  <span class="nc-metric-key">CPU</span>
+                </div>
+                <div class="nc-metric-pill">
+                  <span class="nc-metric-val">39 C</span>
+                  <span class="nc-metric-key">GPU</span>
+                </div>
+                <div class="nc-metric-pill">
+                  <span class="nc-metric-val">1420</span>
+                  <span class="nc-metric-key">RPM</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -546,8 +580,9 @@
                 id="download-exe-btn-secondary"
                 href="https://github.com/zeeinz-ux/RigCare-Releases/releases"
                 class="btn-secondary-pill"
+                aria-busy="true"
               >
-                <span>Download .exe Directly</span>
+                <span id="download-btn-text-secondary">Checking version…</span>
               </a>
             </div>
           </article>

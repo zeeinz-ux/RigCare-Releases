@@ -1,5 +1,5 @@
 /* RigCare static cache. Cache-first for the release hub, network fallback for misses. */
-var CACHE_NAME = 'rigcare-static-v8';
+var CACHE_NAME = 'rigcare-static-v11';
 var PRECACHE = [
   './',
   './index.html',
@@ -13,6 +13,9 @@ var PRECACHE = [
   './assets/icons/rigcare-logo-light.png',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
+  './assets/icons/og-cover.png',
+  './robots.txt',
+  './sitemap.xml',
   './assets/fonts/Inter-latin-var.woff2'
 ];
 
