@@ -5,6 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta id="theme-color" name="theme-color" content="#09090B">
   <meta name="description" content="RigCare is a Windows Dynamic Island and predictive hardware health companion featuring Ring0/WMI telemetry, Fan-Stop Guard, Live Lyrics, Worship Arc, and daily productivity tools.">
+  <link rel="canonical" href="https://zeeinz-ux.github.io/RigCare-Releases/">
+  <meta property="og:title" content="RigCare - Windows Dynamic Island &amp; Predictive Hardware Companion">
+  <meta property="og:description" content="RigCare is a Windows Dynamic Island and predictive hardware health companion featuring Ring0/WMI telemetry, Fan-Stop Guard, Live Lyrics, Worship Arc, and daily productivity tools.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zeeinz-ux.github.io/RigCare-Releases/">
+  <meta property="og:image" content="https://zeeinz-ux.github.io/RigCare-Releases/assets/icons/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="RigCare - Windows Dynamic Island &amp; Predictive Hardware Companion">
+  <meta property="og:site_name" content="RigCare">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RigCare - Windows Dynamic Island &amp; Predictive Hardware Companion">
+  <meta name="twitter:description" content="RigCare is a Windows Dynamic Island and predictive hardware health companion featuring Ring0/WMI telemetry, Fan-Stop Guard, Live Lyrics, Worship Arc, and daily productivity tools.">
+  <meta name="twitter:image" content="https://zeeinz-ux.github.io/RigCare-Releases/assets/icons/og-cover.png">
+  <meta name="twitter:image:alt" content="RigCare - Windows Dynamic Island &amp; Predictive Hardware Companion">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "RigCare",
+      "url": "https://zeeinz-ux.github.io/RigCare-Releases/",
+      "description": "RigCare is a Windows Dynamic Island and predictive hardware health companion featuring Ring0/WMI telemetry, Fan-Stop Guard, Live Lyrics, Worship Arc, and daily productivity tools.",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Windows 10, Windows 11",
+      "image": "https://zeeinz-ux.github.io/RigCare-Releases/assets/icons/og-cover.png",
+      "downloadUrl": "https://github.com/zeeinz-ux/RigCare-Releases/releases/latest",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock",
+        "url": "https://github.com/zeeinz-ux/RigCare-Releases/releases/latest"
+      }
+    }
+  </script>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,13 +51,25 @@
     (function () {
       var root = document.documentElement;
       root.classList.add('js');
-      var mode = 'dark';
+      /* Initialize theme: valid saved choice > system preference > dark.
+         Mirrors the init in assets/js/app.js exactly. */
+      var mode = null;
       try {
-        if (window.localStorage.getItem('rigcare-theme') === 'light') {
-          mode = 'light';
+        var savedTheme = window.localStorage.getItem('rigcare-theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          mode = savedTheme;
         }
-      } catch (error) {
-        mode = 'dark';
+      } catch (err) {
+        mode = null;
+      }
+      if (!mode) {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          mode = 'dark';
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          mode = 'light';
+        } else {
+          mode = 'dark';
+        }
       }
       root.dataset.mode = mode;
       root.classList.toggle('dark', mode === 'dark');
@@ -49,7 +97,8 @@
     <div id="header-bar" class="header-bar">
       <a href="#home" class="brand" aria-label="RigCare Home">
         <img
-          src="assets/icons/rigcare-logo.png"
+          id="nav-logo"
+          src="assets/icons/rigcare-logo-dark.png"
           alt="RigCare logo"
           width="30"
           height="30"
@@ -162,13 +211,15 @@
               id="download-exe-btn"
               href="https://github.com/zeeinz-ux/RigCare-Releases/releases"
               class="btn-primary-pill"
+              aria-busy="true"
+              style="min-width: 180px; justify-content: center;"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="7 10 12 15 17 10"></polyline>
                 <line x1="12" y1="15" x2="12" y2="3"></line>
               </svg>
-              <span>Download for Windows</span>
+              <span id="download-btn-text">Checking version…</span>
             </a>
 
             <div class="ps-pill" aria-label="PowerShell One-Line Installer">
@@ -207,7 +258,7 @@
 
             <div class="island-anchor">
               <div id="notch-capsule" class="notch-capsule" data-mode="telemetry">
-                <div id="notch-content" class="notch-content" aria-live="polite">
+                <div id="notch-content" class="notch-content" aria-live="off">
                   <!-- Populated and updated dynamically by app.js -->
                 </div>
               </div>
@@ -449,7 +500,7 @@
             </div>
             <h3 class="card-title">PowerShell One-Line Installer</h3>
             <p class="card-desc">
-              Automatically fetches the latest Windows x64 release from GitHub, verifies the installer asset, and launches setup.
+              Automatically fetches the latest Windows x64 release from GitHub, selects the installer that matches the release version, and launches setup.
             </p>
             <div class="ps-pill install-ps-pill" aria-label="PowerShell One-Line Installer">
               <span class="ps-prompt mono-text" aria-hidden="true">&gt;</span>
@@ -465,6 +516,30 @@
                 </svg>
                 <span class="copy-btn-label">Copy</span>
               </button>
+            </div>
+            <div class="release-meta" aria-live="polite">
+              <dl class="release-meta-grid">
+                <div class="release-meta-item">
+                  <dt>Version</dt>
+                  <dd id="release-version" class="mono-text">v1.0.6</dd>
+                </div>
+                <div class="release-meta-item">
+                  <dt>Released</dt>
+                  <dd class="mono-text"><time id="release-date">—</time></dd>
+                </div>
+                <div class="release-meta-item">
+                  <dt>Size</dt>
+                  <dd id="release-size" class="mono-text">—</dd>
+                </div>
+                <div class="release-meta-item release-meta-item--installer">
+                  <dt>Installer</dt>
+                  <dd id="release-installer" class="mono-text" title="RigCare_1.0.6_x64-setup.exe">RigCare_1.0.6_x64-setup.exe</dd>
+                </div>
+              </dl>
+              <div class="release-notes-wrap">
+                <span class="release-notes-label">Release notes</span>
+                <p id="release-notes" class="release-notes">No release notes published for this version yet.</p>
+              </div>
             </div>
             <div class="install-actions-row">
               <a

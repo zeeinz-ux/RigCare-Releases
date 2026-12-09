@@ -3,7 +3,7 @@
 
   var GITHUB_API_URL = 'https://api.github.com/repos/zeeinz-ux/RigCare-Releases/releases/latest';
   var FALLBACK_RELEASE_URL = 'https://github.com/zeeinz-ux/RigCare-Releases/releases';
-  var FALLBACK_VERSION = 'v1.0.5';
+  var FALLBACK_VERSION = 'v1.0.6';
   var CACHE_KEY = 'rigcare_release_cache_v1';
   var CACHE_TTL_MS = 10 * 60 * 1000;
 
@@ -11,6 +11,11 @@
   var downloadBtnSecondary = document.getElementById('download-exe-btn-secondary');
   var assetFilenameEl = document.getElementById('asset-filename');
   var assetSizeEl = document.getElementById('asset-size');
+  var releaseVersionEl = document.getElementById('release-version');
+  var releaseDateEl = document.getElementById('release-date');
+  var releaseSizeEl = document.getElementById('release-size');
+  var releaseInstallerEl = document.getElementById('release-installer');
+  var releaseNotesEl = document.getElementById('release-notes');
   var copyBtn = document.getElementById('copy-ps-btn');
   var copyBtnText = document.getElementById('copy-btn-text');
   var extraCopyBtns = document.querySelectorAll('.copy-ps-trigger');
@@ -47,6 +52,11 @@
       themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
     }
 
+    var navLogo = document.getElementById('nav-logo');
+    if (navLogo) {
+      navLogo.src = nextMode === 'dark' ? 'assets/icons/rigcare-logo-dark.png' : 'assets/icons/rigcare-logo-light.png';
+    }
+
     if (persist) {
       try {
         window.localStorage.setItem(THEME_KEY, nextMode);
@@ -56,11 +66,34 @@
     }
   }
 
-  applyTheme(document.documentElement.dataset.mode, false);
+  /* Initialize theme: valid saved choice > system preference > dark.
+     Mirrors the no-flash inline script in index.html exactly. */
+  (function () {
+    var mode = null;
+    try {
+      var savedTheme = window.localStorage.getItem(THEME_KEY);
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        mode = savedTheme;
+      }
+    } catch (err) {
+      mode = null;
+    }
+    if (!mode) {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        mode = 'dark';
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+        mode = 'light';
+      } else {
+        mode = 'dark';
+      }
+    }
+    applyTheme(mode, false);
+  })();
 
   if (themeToggle) {
     themeToggle.addEventListener('click', function () {
-      applyTheme(document.documentElement.dataset.mode === 'light' ? 'dark' : 'light', true);
+      var currentMode = document.documentElement.dataset.mode;
+      applyTheme(currentMode === 'light' ? 'dark' : 'light', true);
     });
   }
 
@@ -177,11 +210,35 @@
      ======================================================================== */
 
   function formatMegabytes(bytes) {
-    if (typeof bytes !== 'number' || bytes <= 0) {
+    if (typeof bytes !== 'number' || !isFinite(bytes) || bytes <= 0) {
       return 'Windows 10 & 11';
     }
     var mb = bytes / (1024 * 1024);
     return mb.toFixed(1) + ' MB';
+  }
+
+  var DEFAULT_RELEASE_NOTES = 'No release notes published for this version yet.';
+
+  function formatReleaseDate(value) {
+    if (typeof value !== 'string' || !value.trim()) {
+      return null;
+    }
+    var date = new Date(value);
+    if (isNaN(date.getTime())) {
+      return null;
+    }
+    try {
+      return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function formatReleaseSize(bytes) {
+    if (typeof bytes !== 'number' || !isFinite(bytes) || bytes <= 0) {
+      return '—';
+    }
+    return formatMegabytes(bytes);
   }
 
   function pickInstallerAsset(assets, version) {
@@ -220,98 +277,104 @@
     return newest(setupAssets) || newest(matching(/\.exe$/i));
   }
 
-  function applyReleaseMetadata(data) {
+  function setLoadingState(isLoading) {
+    if (downloadBtn) {
+      downloadBtn.setAttribute('aria-busy', isLoading ? 'true' : 'false');
+      downloadBtn.classList.toggle('is-loading', isLoading);
+    }
+    if (assetFilenameEl) {
+      assetFilenameEl.textContent = isLoading ? 'Checking latest release…' : assetFilenameEl.textContent;
+      assetFilenameEl.classList.toggle('is-loading-text', isLoading);
+    }
+    if (assetSizeEl) {
+      assetSizeEl.textContent = isLoading ? '...' : assetSizeEl.textContent;
+    }
+  }
+
+  function updateDOMWithRelease(data) {
     var version = data && data.tag_name ? data.tag_name : FALLBACK_VERSION;
     var exeAsset = pickInstallerAsset(data && data.assets, version);
+    var bareVersion = String(version).replace(/^v/i, '');
+    var installerName = (exeAsset && exeAsset.name) ? exeAsset.name : 'RigCare_' + bareVersion + '_x64-setup.exe';
+    var releaseNotes = (data && typeof data.body === 'string' && data.body.trim()) ? data.body.trim() : DEFAULT_RELEASE_NOTES;
+
+    if (releaseVersionEl) {
+      releaseVersionEl.textContent = version;
+    }
+    if (releaseDateEl) {
+      releaseDateEl.textContent = formatReleaseDate(data && data.published_at) || '—';
+    }
+    if (releaseSizeEl) {
+      releaseSizeEl.textContent = formatReleaseSize(exeAsset && exeAsset.size);
+    }
+    if (releaseInstallerEl) {
+      releaseInstallerEl.textContent = installerName;
+      releaseInstallerEl.title = installerName;
+    }
+    if (releaseNotesEl) {
+      /* Always textContent: release bodies come from the GitHub API. */
+      releaseNotesEl.textContent = releaseNotes;
+    }
+
+    if (downloadBtn) {
+      var btnText = document.getElementById('download-btn-text');
+      if (btnText) btnText.textContent = 'Download ' + version;
+    }
 
     if (exeAsset && exeAsset.browser_download_url) {
-      if (downloadBtn) {
-        downloadBtn.href = exeAsset.browser_download_url;
-      }
-      if (downloadBtnSecondary) {
-        downloadBtnSecondary.href = exeAsset.browser_download_url;
-      }
-      if (assetFilenameEl) {
-        assetFilenameEl.textContent = exeAsset.name;
-      }
-      if (assetSizeEl) {
-        assetSizeEl.textContent = formatMegabytes(exeAsset.size);
-      }
+      if (downloadBtn) downloadBtn.href = exeAsset.browser_download_url;
+      if (downloadBtnSecondary) downloadBtnSecondary.href = exeAsset.browser_download_url;
+      if (assetFilenameEl) assetFilenameEl.textContent = installerName;
+      if (assetSizeEl) assetSizeEl.textContent = formatMegabytes(exeAsset.size);
     } else {
       var fallbackHref = (data && data.html_url) ? data.html_url : FALLBACK_RELEASE_URL;
-      if (downloadBtn) {
-        downloadBtn.href = fallbackHref;
-      }
-      if (downloadBtnSecondary) {
-        downloadBtnSecondary.href = fallbackHref;
-      }
-      if (assetFilenameEl) {
-        assetFilenameEl.textContent = 'RigCare_' + String(version).replace(/^v/i, '') + '_x64-setup.exe';
-      }
-      if (assetSizeEl) {
-        assetSizeEl.textContent = 'GitHub Releases';
-      }
+      if (downloadBtn) downloadBtn.href = fallbackHref;
+      if (downloadBtnSecondary) downloadBtnSecondary.href = fallbackHref;
+      if (assetFilenameEl) assetFilenameEl.textContent = installerName;
+      if (assetSizeEl) assetSizeEl.textContent = 'GitHub Releases';
     }
   }
 
-  function readCachedRelease() {
-    try {
-      var raw = window.localStorage.getItem(CACHE_KEY);
-      if (!raw) {
-        return null;
-      }
-      var parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed.timestamp !== 'number' || !parsed.payload) {
-        return null;
-      }
-      if (Date.now() - parsed.timestamp > CACHE_TTL_MS) {
-        return null;
-      }
-      return parsed.payload;
-    } catch (err) {
-      return null;
-    }
-  }
+  function fetchLatestRelease() {
+    var cached = (function () {
+      try {
+        var raw = window.localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        var parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed.timestamp !== 'number' || !parsed.payload) return null;
+        if (Date.now() - parsed.timestamp > CACHE_TTL_MS) return null;
+        return parsed.payload;
+      } catch (err) { return null; }
+    })();
 
-  function writeCachedRelease(payload) {
-    try {
-      window.localStorage.setItem(CACHE_KEY, JSON.stringify({
-        timestamp: Date.now(),
-        payload: payload
-      }));
-    } catch (err) {
-      /* Ignore storage quota or privacy mode errors */
-    }
-  }
-
-  function loadLatestRelease() {
-    var cached = readCachedRelease();
     if (cached) {
-      applyReleaseMetadata(cached);
+      updateDOMWithRelease(cached);
+      setLoadingState(false);
       return;
     }
 
-    fetch(GITHUB_API_URL, {
-      headers: {
-        'Accept': 'application/vnd.github+json'
-      }
-    })
+    setLoadingState(true);
+    fetch(GITHUB_API_URL, { headers: { 'Accept': 'application/vnd.github+json' } })
       .then(function (res) {
-        if (!res.ok) {
-          throw new Error('HTTP ' + res.status);
-        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
       })
       .then(function (data) {
-        writeCachedRelease(data);
-        applyReleaseMetadata(data);
+        if (data && typeof data.tag_name === 'string') {
+          try {
+            window.localStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), payload: data }));
+          } catch (e) {}
+          updateDOMWithRelease(data);
+        } else {
+          throw new Error('Invalid API response');
+        }
       })
-      .catch(function () {
-        applyReleaseMetadata({
-          tag_name: FALLBACK_VERSION,
-          html_url: FALLBACK_RELEASE_URL,
-          assets: []
-        });
+      .catch(function (err) {
+        console.warn('Fetch failed, using fallback:', err);
+        updateDOMWithRelease({ tag_name: FALLBACK_VERSION, html_url: FALLBACK_RELEASE_URL, assets: [] });
+      })
+      .finally(function () {
+        setLoadingState(false);
       });
   }
 
@@ -319,25 +382,7 @@
      2. PowerShell Command Copy Button
      ======================================================================== */
 
-  var copyTimer = null;
-
-  function showCopiedState() {
-    if (!copyBtn || !copyBtnText) {
-      return;
-    }
-    copyBtn.classList.add('is-copied');
-    copyBtnText.textContent = 'Copied';
-
-    if (copyTimer) {
-      window.clearTimeout(copyTimer);
-    }
-    copyTimer = window.setTimeout(function () {
-      copyBtn.classList.remove('is-copied');
-      copyBtnText.textContent = 'Copy';
-    }, 2000);
-  }
-
-  function fallbackCopyText(text) {
+  function fallbackCopyText(text, onCopied) {
     var textarea = document.createElement('textarea');
     textarea.value = text;
     textarea.setAttribute('readonly', '');
@@ -347,7 +392,9 @@
     textarea.select();
     try {
       document.execCommand('copy');
-      showCopiedState();
+      if (onCopied) {
+        onCopied();
+      }
     } catch (err) {
       /* Clipboard unavailable */
     }
@@ -358,6 +405,7 @@
     if (!btn || !psCommandEl) {
       return;
     }
+    var resetTimer = null;
     btn.addEventListener('click', function () {
       var cmd = psCommandEl.textContent ? psCommandEl.textContent.trim() : '';
       if (!cmd) {
@@ -368,7 +416,10 @@
         if (labelEl) {
           labelEl.textContent = 'Copied';
         }
-        window.setTimeout(function () {
+        if (resetTimer) {
+          window.clearTimeout(resetTimer);
+        }
+        resetTimer = window.setTimeout(function () {
           btn.classList.remove('is-copied');
           if (labelEl) {
             labelEl.textContent = 'Copy';
@@ -378,12 +429,10 @@
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(cmd).then(onCopied).catch(function () {
-          fallbackCopyText(cmd);
-          onCopied();
+          fallbackCopyText(cmd, onCopied);
         });
       } else {
-        fallbackCopyText(cmd);
-        onCopied();
+        fallbackCopyText(cmd, onCopied);
       }
     });
   }
@@ -705,7 +754,15 @@
     }
   }
 
-  window.setInterval(function () {
+  /* Pause the 1500ms demo tick when the tab is hidden, the preview section
+     is off-screen, or the user prefers reduced motion. Tab clicks still
+     render on demand via activateSwitcher() -> renderNotchContent(true). */
+  var notchIntervalId = null;
+  var previewSection = document.getElementById('preview');
+  var previewInView = true;
+  var reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+  function notchTick() {
     telemetryTick += 1;
     if (worshipSecondsLeft > 0) {
       worshipSecondsLeft -= 1;
@@ -722,8 +779,56 @@
     } else if (activeMode === 'worship' || activeMode === 'telemetry') {
       renderNotchContent(false);
     }
-  }, 1500);
+  }
+
+  function shouldPauseNotch() {
+    if (document.hidden) {
+      return true;
+    }
+    if (!previewInView) {
+      return true;
+    }
+    if (reducedMotionQuery && reducedMotionQuery.matches) {
+      return true;
+    }
+    return false;
+  }
+
+  function syncNotchInterval() {
+    if (shouldPauseNotch()) {
+      if (notchIntervalId !== null) {
+        window.clearInterval(notchIntervalId);
+        notchIntervalId = null;
+      }
+    } else if (notchIntervalId === null) {
+      notchIntervalId = window.setInterval(notchTick, 1500);
+    }
+  }
+
+  document.addEventListener('visibilitychange', syncNotchInterval);
+
+  if (previewSection && typeof window.IntersectionObserver === 'function') {
+    var previewObserver = new window.IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.target === previewSection) {
+          previewInView = entry.isIntersecting;
+        }
+      });
+      syncNotchInterval();
+    });
+    previewObserver.observe(previewSection);
+  }
+
+  if (reducedMotionQuery) {
+    if (reducedMotionQuery.addEventListener) {
+      reducedMotionQuery.addEventListener('change', syncNotchInterval);
+    } else if (reducedMotionQuery.addListener) {
+      reducedMotionQuery.addListener(syncNotchInterval);
+    }
+  }
+
+  syncNotchInterval();
 
   renderNotchContent(false);
-  loadLatestRelease();
+  fetchLatestRelease();
 })();

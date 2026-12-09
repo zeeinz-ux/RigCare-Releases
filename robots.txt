@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zeeinz-ux.github.io/RigCare-Releases/sitemap.xml
