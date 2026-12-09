@@ -54,7 +54,7 @@
 
     var navLogo = document.getElementById('nav-logo');
     if (navLogo) {
-      navLogo.src = nextMode === 'dark' ? 'assets/icons/rigcare-logo-light.png' : 'assets/icons/rigcare-logo-dark.png';
+      navLogo.src = nextMode === 'dark' ? 'assets/icons/rigcare-logo-dark.png' : 'assets/icons/rigcare-logo-light.png';
     }
 
     if (persist) {
