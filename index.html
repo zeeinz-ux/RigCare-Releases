@@ -232,7 +232,7 @@
 
             <div class="ps-pill" aria-label="PowerShell One-Line Installer">
               <span class="ps-prompt mono-text" aria-hidden="true">&gt;</span>
-              <code id="ps-command" class="ps-code" translate="no">irm https://zeeinz-ux.github.io/RigCare-Releases/install.ps1 | iex</code>
+              <code id="ps-command" class="ps-code" translate="no" tabindex="0" aria-label="PowerShell install command">irm https://zeeinz-ux.github.io/RigCare-Releases/install.ps1 | iex</code>
               <button
                 type="button"
                 id="copy-ps-btn"
@@ -389,9 +389,9 @@
               <span class="card-badge mono-text">Ring0 + WMI</span>
             </div>
 
-            <h3 class="card-title">Hardware Telemetry &amp; Predictive Diagnostics</h3>
+            <h3 class="card-title">Hardware Telemetry &amp; Adaptive Diagnostics</h3>
             <p class="card-desc">
-              Read package thermals, GPU load, and fan RPM through an unprivileged UI paired with a dedicated sensor worker. RigCare tracks Idle Floor Drift to predict thermal paste wear or dust buildup before throttling begins, and exports full PDF Health Reports.
+              Read package thermals, GPU load, and fan RPM through an unprivileged UI paired with a dedicated sensor worker. RigCare tracks Idle Floor Drift, compares load-matched Before vs After Service thermals, adapts Smart Settling curing windows to your thermal paste, and exports PDF Health Reports.
             </p>
 
             <div class="telemetry-spec-grid">
@@ -404,12 +404,12 @@
                 <span class="spec-val mono-text">Fan-Stop Guard Alerts</span>
               </div>
               <div class="spec-tile">
-                <span class="spec-label">Storage &amp; Power</span>
-                <span class="spec-val mono-text">S.M.A.R.T. NVMe + Battery Wear</span>
+                <span class="spec-label">Service Analytics</span>
+                <span class="spec-val mono-text">Load-Matched Drop + Smart Settling</span>
               </div>
               <div class="spec-tile">
-                <span class="spec-label">Maintenance</span>
-                <span class="spec-val mono-text">Idle Floor Drift &amp; PDF Report</span>
+                <span class="spec-label">Storage &amp; Export</span>
+                <span class="spec-val mono-text">S.M.A.R.T. NVMe, Battery &amp; PDF</span>
               </div>
             </div>
           </article>
@@ -428,9 +428,9 @@
               <span class="card-badge mono-text">Zero-Lag</span>
             </div>
 
-            <h3 class="card-title">Zero-Lag Gaming &amp; Auto-Start</h3>
+            <h3 class="card-title">Auto Gaming Mode &amp; Zero-Lag</h3>
             <p class="card-desc">
-              A single lightweight canvas automatically hides during fullscreen games. Summon the island anytime without stealing window focus, and boot cleanly on Windows startup without UAC pop-ups.
+              Automatically detects fullscreen games, pauses animations and hidden render loops, throttles background sensors to 60s, and optionally hides the capsule for 0% GPU/VRAM overhead without stealing focus.
             </p>
 
             <ul class="tech-list">
@@ -440,7 +440,7 @@
               </li>
               <li>
                 <svg class="tech-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                <span>Automatic fullscreen game detection &amp; pause</span>
+                <span>Auto Gaming / Eco Mode (Auto, On, Off) + Hide Overlay</span>
               </li>
               <li>
                 <svg class="tech-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -513,14 +513,87 @@
                 <span class="companion-detail">Adaptive intake reminders with one-click notch logging</span>
               </div>
               <div class="companion-item">
-                <span class="companion-name">Temporary File &amp; Folder Shelf</span>
-                <span class="companion-detail">Drag-and-drop staging tray across virtual desktops</span>
+                <span class="companion-name">Temporary File Shelf &amp; Clipboard History</span>
+                <span class="companion-detail">Drag-and-drop staging tray plus Link, Color, Code &amp; Text history</span>
               </div>
               <div class="companion-item">
-                <span class="companion-name">Quick Translate &amp; Voice-to-Clipboard</span>
-                <span class="companion-detail">Instant Google Translate popover and fast speech transcription</span>
+                <span class="companion-name">Pomodoro Focus, To-Do, Translate &amp; Voice</span>
+                <span class="companion-detail">Focus timer, calendar agenda, Google Translate &amp; speech dictation</span>
               </div>
             </div>
+          </article>
+
+          <article class="bento-card bento-span-7">
+            <div class="card-top">
+              <div class="card-icon accent-sky" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+                  <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+                  <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+                  <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+                  <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+                </svg>
+              </div>
+              <span class="card-badge mono-text">Free for All</span>
+            </div>
+
+            <h3 class="card-title">5 Color Themes &amp; Modular Island Customizer</h3>
+            <p class="card-desc">
+              Every color theme is unlocked for all users on a layered smoked-glass shell. Switch between Top Notch and Floating Pill, and toggle exactly which Home modules and QuickPeek slides stay active.
+            </p>
+
+            <div class="telemetry-spec-grid">
+              <div class="spec-tile">
+                <span class="spec-label">5 Unlocked Themes</span>
+                <span class="spec-val mono-text">Crimson, Cobalt, Violet, Emerald, Obsidian</span>
+              </div>
+              <div class="spec-tile">
+                <span class="spec-label">Capsule Style</span>
+                <span class="spec-val mono-text">Top Notch &amp; Floating Pill</span>
+              </div>
+              <div class="spec-tile">
+                <span class="spec-label">Home Modules</span>
+                <span class="spec-val mono-text">Media, Mode, Calendar, Temp, Weather, Water</span>
+              </div>
+              <div class="spec-tile">
+                <span class="spec-label">QuickPeek Slides</span>
+                <span class="spec-val mono-text">Show or hide any of the 14 slides</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="bento-card bento-span-5">
+            <div class="card-top">
+              <div class="card-icon accent-emerald" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="7" height="7" x="3" y="3" rx="1"></rect>
+                  <rect width="7" height="7" x="14" y="3" rx="1"></rect>
+                  <rect width="7" height="7" x="14" y="14" rx="1"></rect>
+                  <rect width="7" height="7" x="3" y="14" rx="1"></rect>
+                </svg>
+              </div>
+              <span class="card-badge mono-text">14 Slides + Live Alerts</span>
+            </div>
+
+            <h3 class="card-title">14-Slide QuickPeek &amp; Live System Alerts</h3>
+            <p class="card-desc">
+              Step through 14 purpose-built slides and get non-intrusive Live Alerts for Discord, Wi-Fi, Bluetooth audio, volume, brightness, and automatic app updates.
+            </p>
+
+            <ul class="tech-list">
+              <li>
+                <svg class="tech-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Home, Widgets, Music, To-Do, Calendar &amp; Focus</span>
+              </li>
+              <li>
+                <svg class="tech-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Water, Weather, Worship, Temp &amp; Power</span>
+              </li>
+              <li>
+                <svg class="tech-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Translate, Voice, Shelf &amp; Auto-Update Alerts</span>
+              </li>
+            </ul>
           </article>
         </div>
       </div>
@@ -547,7 +620,7 @@
             </p>
             <div class="ps-pill install-ps-pill" aria-label="PowerShell One-Line Installer">
               <span class="ps-prompt mono-text" aria-hidden="true">&gt;</span>
-              <code class="ps-code" translate="no">irm https://zeeinz-ux.github.io/RigCare-Releases/install.ps1 | iex</code>
+              <code class="ps-code" translate="no" tabindex="0" aria-label="PowerShell install command">irm https://zeeinz-ux.github.io/RigCare-Releases/install.ps1 | iex</code>
               <button
                 type="button"
                 class="copy-btn copy-ps-trigger"
@@ -564,7 +637,7 @@
               <dl class="release-meta-grid">
                 <div class="release-meta-item">
                   <dt>Version</dt>
-                  <dd id="release-version" class="mono-text">v1.0.6</dd>
+                  <dd id="release-version" class="mono-text">v1.0.9</dd>
                 </div>
                 <div class="release-meta-item">
                   <dt>Released</dt>
@@ -576,12 +649,12 @@
                 </div>
                 <div class="release-meta-item release-meta-item--installer">
                   <dt>Installer</dt>
-                  <dd id="release-installer" class="mono-text" title="RigCare_1.0.6_x64-setup.exe">RigCare_1.0.6_x64-setup.exe</dd>
+                  <dd id="release-installer" class="mono-text" title="RigCare_1.0.9_x64-setup.exe">RigCare_1.0.9_x64-setup.exe</dd>
                 </div>
               </dl>
               <div class="release-notes-wrap">
                 <span class="release-notes-label">Release notes</span>
-                <p id="release-notes" class="release-notes">No release notes published for this version yet.</p>
+                <p id="release-notes" class="release-notes" tabindex="0" aria-label="Release notes">No release notes published for this version yet.</p>
               </div>
             </div>
             <div class="install-actions-row">

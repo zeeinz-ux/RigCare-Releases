@@ -3,7 +3,7 @@
 
   var GITHUB_API_URL = 'https://api.github.com/repos/zeeinz-ux/RigCare-Releases/releases/latest';
   var FALLBACK_RELEASE_URL = 'https://github.com/zeeinz-ux/RigCare-Releases/releases';
-  var FALLBACK_VERSION = 'v1.0.6';
+  var FALLBACK_VERSION = 'v1.0.9';
   var CACHE_KEY = 'rigcare_release_cache_v1';
   var CACHE_TTL_MS = 10 * 60 * 1000;
 
